@@ -1,0 +1,42 @@
+{
+  "name": "painterly",
+  "version": "0.0.1",
+  "description": "A library for creating painterly lines and fills",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/src/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/src/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rolldown -c",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "sketch",
+    "drawing",
+    "rough"
+  ],
+  "author": "k88hudson <k88hudson@gmail.com>",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.1",
+  "devDependencies": {
+    "rolldown": "1.0.0-rc.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}
