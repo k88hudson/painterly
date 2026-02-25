@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Config, Options, OpSet, ResolvedOptions, Drawable } from "./core";
 import { SVGNS } from "./core";
 import { RoughGenerator } from "./generator";

@@ -46,28 +46,28 @@ export function parsePath(d: string): Segment[] {
   const tokens = tokenize(d);
   let mode = 'BOD';
   let index = 0;
-  let token = tokens[index];
+  let token = tokens[index]!;
   while (!isType(token, EOD)) {
     let paramsCount = 0;
     const params: number[] = [];
     if (mode === 'BOD') {
       if (token.text === 'M' || token.text === 'm') {
         index++;
-        paramsCount = PARAMS[token.text];
+        paramsCount = PARAMS[token.text] ?? 0;
         mode = token.text;
       } else {
         return parsePath('M0,0' + d);
       }
     } else if (isType(token, NUMBER)) {
-      paramsCount = PARAMS[mode];
+      paramsCount = PARAMS[mode] ?? 0;
     } else {
       index++;
-      paramsCount = PARAMS[token.text];
+      paramsCount = PARAMS[token.text] ?? 0;
       mode = token.text;
     }
     if ((index + paramsCount) < tokens.length) {
       for (let i = index; i < index + paramsCount; i++) {
-        const numbeToken = tokens[i];
+        const numbeToken = tokens[i]!;
         if (isType(numbeToken, NUMBER)) {
           params[params.length] = +numbeToken.text;
         } else {
@@ -78,7 +78,7 @@ export function parsePath(d: string): Segment[] {
         const segment: Segment = { key: mode, data: params };
         segments.push(segment);
         index += paramsCount;
-        token = tokens[index];
+        token = tokens[index]!;
         if (mode === 'M') mode = 'L';
         if (mode === 'm') mode = 'l';
       } else {
@@ -98,13 +98,13 @@ export function serialize(segments: Segment[]): string {
     switch (key) {
       case 'C':
       case 'c':
-        tokens.push(data[0], `${data[1]},`, data[2], `${data[3]},`, data[4], data[5]);
+        tokens.push(data[0]!, `${data[1]!},`, data[2]!, `${data[3]!},`, data[4]!, data[5]!);
         break;
       case 'S':
       case 's':
       case 'Q':
       case 'q':
-        tokens.push(data[0], `${data[1]},`, data[2], data[3]);
+        tokens.push(data[0]!, `${data[1]!},`, data[2]!, data[3]!);
         break;
       default:
         tokens.push(...data);
@@ -122,95 +122,95 @@ export function absolutize(segments: Segment[]): Segment[] {
     switch (key) {
       case 'M':
         out.push({ key: 'M', data: [...data] });
-        [cx, cy] = data;
-        [subx, suby] = data;
+        cx = data[0]!; cy = data[1]!;
+        subx = data[0]!; suby = data[1]!;
         break;
       case 'm':
-        cx += data[0];
-        cy += data[1];
+        cx += data[0]!;
+        cy += data[1]!;
         out.push({ key: 'M', data: [cx, cy] });
         subx = cx;
         suby = cy;
         break;
       case 'L':
         out.push({ key: 'L', data: [...data] });
-        [cx, cy] = data;
+        cx = data[0]!; cy = data[1]!;
         break;
       case 'l':
-        cx += data[0];
-        cy += data[1];
+        cx += data[0]!;
+        cy += data[1]!;
         out.push({ key: 'L', data: [cx, cy] });
         break;
       case 'C':
         out.push({ key: 'C', data: [...data] });
-        cx = data[4];
-        cy = data[5];
+        cx = data[4]!;
+        cy = data[5]!;
         break;
       case 'c': {
         const newdata = data.map((d, i) => (i % 2) ? (d + cy) : (d + cx));
         out.push({ key: 'C', data: newdata });
-        cx = newdata[4];
-        cy = newdata[5];
+        cx = newdata[4]!;
+        cy = newdata[5]!;
         break;
       }
       case 'Q':
         out.push({ key: 'Q', data: [...data] });
-        cx = data[2];
-        cy = data[3];
+        cx = data[2]!;
+        cy = data[3]!;
         break;
       case 'q': {
         const newdata = data.map((d, i) => (i % 2) ? (d + cy) : (d + cx));
         out.push({ key: 'Q', data: newdata });
-        cx = newdata[2];
-        cy = newdata[3];
+        cx = newdata[2]!;
+        cy = newdata[3]!;
         break;
       }
       case 'A':
         out.push({ key: 'A', data: [...data] });
-        cx = data[5];
-        cy = data[6];
+        cx = data[5]!;
+        cy = data[6]!;
         break;
       case 'a':
-        cx += data[5];
-        cy += data[6];
-        out.push({ key: 'A', data: [data[0], data[1], data[2], data[3], data[4], cx, cy] });
+        cx += data[5]!;
+        cy += data[6]!;
+        out.push({ key: 'A', data: [data[0]!, data[1]!, data[2]!, data[3]!, data[4]!, cx, cy] });
         break;
       case 'H':
         out.push({ key: 'H', data: [...data] });
-        cx = data[0];
+        cx = data[0]!;
         break;
       case 'h':
-        cx += data[0];
+        cx += data[0]!;
         out.push({ key: 'H', data: [cx] });
         break;
       case 'V':
         out.push({ key: 'V', data: [...data] });
-        cy = data[0];
+        cy = data[0]!;
         break;
       case 'v':
-        cy += data[0];
+        cy += data[0]!;
         out.push({ key: 'V', data: [cy] });
         break;
       case 'S':
         out.push({ key: 'S', data: [...data] });
-        cx = data[2];
-        cy = data[3];
+        cx = data[2]!;
+        cy = data[3]!;
         break;
       case 's': {
         const newdata = data.map((d, i) => (i % 2) ? (d + cy) : (d + cx));
         out.push({ key: 'S', data: newdata });
-        cx = newdata[2];
-        cy = newdata[3];
+        cx = newdata[2]!;
+        cy = newdata[3]!;
         break;
       }
       case 'T':
         out.push({ key: 'T', data: [...data] });
-        cx = data[0];
-        cy = data[1];
+        cx = data[0]!;
+        cy = data[1]!;
         break;
       case 't':
-        cx += data[0];
-        cy += data[1];
+        cx += data[0]!;
+        cy += data[1]!;
         out.push({ key: 'T', data: [cx, cy] });
         break;
       case 'Z':
@@ -235,26 +235,26 @@ export function normalize(segments: Segment[]): Segment[] {
     switch (key) {
       case 'M':
         out.push({ key: 'M', data: [...data] });
-        [cx, cy] = data;
-        [subx, suby] = data;
+        cx = data[0]!; cy = data[1]!;
+        subx = data[0]!; suby = data[1]!;
         break;
       case 'C':
         out.push({ key: 'C', data: [...data] });
-        cx = data[4];
-        cy = data[5];
-        lcx = data[2];
-        lcy = data[3];
+        cx = data[4]!;
+        cy = data[5]!;
+        lcx = data[2]!;
+        lcy = data[3]!;
         break;
       case 'L':
         out.push({ key: 'L', data: [...data] });
-        [cx, cy] = data;
+        cx = data[0]!; cy = data[1]!;
         break;
       case 'H':
-        cx = data[0];
+        cx = data[0]!;
         out.push({ key: 'L', data: [cx, cy] });
         break;
       case 'V':
-        cy = data[0];
+        cy = data[0]!;
         out.push({ key: 'L', data: [cx, cy] });
         break;
       case 'S': {
@@ -267,14 +267,14 @@ export function normalize(segments: Segment[]): Segment[] {
           cy1 = cy;
         }
         out.push({ key: 'C', data: [cx1, cy1, ...data] });
-        lcx = data[0];
-        lcy = data[1];
-        cx = data[2];
-        cy = data[3];
+        lcx = data[0]!;
+        lcy = data[1]!;
+        cx = data[2]!;
+        cy = data[3]!;
         break;
       }
       case 'T': {
-        const [x, y] = data;
+        const x = data[0]!, y = data[1]!;
         let x1 = 0, y1 = 0;
         if (lastType === 'Q' || lastType === 'T') {
           x1 = cx + (cx - lcx);
@@ -295,7 +295,7 @@ export function normalize(segments: Segment[]): Segment[] {
         break;
       }
       case 'Q': {
-        const [x1, y1, x, y] = data;
+        const x1 = data[0]!, y1 = data[1]!, x = data[2]!, y = data[3]!;
         const cx1 = cx + 2 * (x1 - cx) / 3;
         const cy1 = cy + 2 * (y1 - cy) / 3;
         const cx2 = x + 2 * (x1 - x) / 3;
@@ -308,13 +308,13 @@ export function normalize(segments: Segment[]): Segment[] {
         break;
       }
       case 'A': {
-        const r1 = Math.abs(data[0]);
-        const r2 = Math.abs(data[1]);
-        const angle = data[2];
-        const largeArcFlag = data[3];
-        const sweepFlag = data[4];
-        const x = data[5];
-        const y = data[6];
+        const r1 = Math.abs(data[0]!);
+        const r2 = Math.abs(data[1]!);
+        const angle = data[2]!;
+        const largeArcFlag = data[3]!;
+        const sweepFlag = data[4]!;
+        const x = data[5]!;
+        const y = data[6]!;
         if (r1 === 0 || r2 === 0) {
           out.push({ key: 'C', data: [cx, cy, x, y, x, y] });
           cx = x;
@@ -358,7 +358,7 @@ function arcToCubicCurves(x1: number, y1: number, x2: number, y2: number, r1: nu
   let f1 = 0, f2 = 0, cx = 0, cy = 0;
 
   if (recursive) {
-    [f1, f2, cx, cy] = recursive;
+    f1 = recursive[0]!; f2 = recursive[1]!; cx = recursive[2]!; cy = recursive[3]!;
   } else {
     [x1, y1] = rotate(x1, y1, -angleRad);
     [x2, y2] = rotate(x2, y2, -angleRad);
@@ -415,8 +415,8 @@ function arcToCubicCurves(x1: number, y1: number, x2: number, y2: number, r1: nu
   const m2 = [x1 + hx * s1, y1 - hy * c1];
   const m3 = [x2 + hx * s2, y2 - hy * c2];
   const m4 = [x2, y2];
-  m2[0] = 2 * m1[0] - m2[0];
-  m2[1] = 2 * m1[1] - m2[1];
+  m2[0] = 2 * m1[0]! - m2[0]!;
+  m2[1] = 2 * m1[1]! - m2[1]!;
 
   if (recursive) {
     return [m2, m3, m4].concat(params);
@@ -424,9 +424,9 @@ function arcToCubicCurves(x1: number, y1: number, x2: number, y2: number, r1: nu
     params = [m2, m3, m4].concat(params);
     const curves = [];
     for (let i = 0; i < params.length; i += 3) {
-      const r1 = rotate(params[i][0], params[i][1], angleRad);
-      const r2 = rotate(params[i + 1][0], params[i + 1][1], angleRad);
-      const r3 = rotate(params[i + 2][0], params[i + 2][1], angleRad);
+      const r1 = rotate(params[i]![0]!, params[i]![1]!, angleRad);
+      const r2 = rotate(params[i + 1]![0]!, params[i + 1]![1]!, angleRad);
+      const r3 = rotate(params[i + 2]![0]!, params[i + 2]![1]!, angleRad);
       curves.push([r1[0], r1[1], r2[0], r2[1], r3[0], r3[1]]);
     }
     return curves;

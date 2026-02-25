@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Config } from "./core";
 import { RoughCanvas } from "./canvas";
 import { RoughGenerator } from "./generator";

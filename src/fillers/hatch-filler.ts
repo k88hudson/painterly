@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { HachureFiller } from "./hachure-filler";
 import type { ResolvedOptions, OpSet } from "../core";
 import type { Point } from "../geometry";

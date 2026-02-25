@@ -44,3 +44,40 @@ describe("generator", () => {
     expect(d1.sets).toEqual(d2.sets);
   });
 });
+
+// Snapshot tests matching the visual fixture shapes.
+// These catch any change to the deterministic Op output without
+// relying on pixel-level screenshot comparison.
+describe("generator snapshots", () => {
+  const gen = generator();
+  const opts = { seed: 42 };
+
+  it.each([
+    ["line", () => gen.line(10, 10, 150, 110, opts)],
+    ["rectangle", () => gen.rectangle(10, 10, 140, 100, opts)],
+    ["ellipse", () => gen.ellipse(80, 60, 140, 90, opts)],
+    ["circle", () => gen.circle(80, 60, 100, opts)],
+    ["arc", () => gen.arc(80, 60, 140, 90, 0, Math.PI * 1.5, false, opts)],
+    ["polygon", () => gen.polygon([[80, 10], [150, 50], [130, 110], [30, 110], [10, 50]], opts)],
+    ["curve", () => gen.curve([[15, 95], [50, 20], [110, 20], [145, 95]], opts)],
+    ["path", () => gen.path("M10 60 C 40 10, 65 10, 95 60 S 150 110, 150 60", opts)],
+  ] as const)("%s matches snapshot", (_name, draw) => {
+    expect(draw().sets).toMatchSnapshot();
+  });
+
+  it.each([
+    "hachure", "cross-hatch", "zigzag", "dots", "dashed", "solid",
+  ] as const)("fill style %s matches snapshot", (fillStyle) => {
+    const d = gen.rectangle(10, 10, 140, 100, { ...opts, fill: "#7cb3e0", fillStyle });
+    expect(d.sets).toMatchSnapshot();
+  });
+
+  it.each([
+    ["thick stroke", () => gen.rectangle(10, 10, 140, 100, { ...opts, strokeWidth: 4, roughness: 2 })],
+    ["colored fill", () => gen.circle(80, 60, 100, { ...opts, fill: "#e07c7c", stroke: "#333", fillStyle: "hachure" })],
+    ["low roughness", () => gen.ellipse(80, 60, 140, 90, { ...opts, roughness: 0.3, fill: "#7ce0a0" })],
+    ["high roughness", () => gen.ellipse(80, 60, 140, 90, { ...opts, roughness: 3, fill: "#e0c87c", fillStyle: "cross-hatch" })],
+  ] as const)("styled %s matches snapshot", (_name, draw) => {
+    expect(draw().sets).toMatchSnapshot();
+  });
+});

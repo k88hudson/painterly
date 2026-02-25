@@ -1,7 +1,7 @@
 // From points-on-curve v1.0.1
 // Copyright (c) 2020 Preet Shihn - MIT License
 
-export type Point = readonly [number, number];
+export type Point = [number, number];
 type BezierSegment = [Point, Point, Point, Point];
 
 function distance(p1: Point, p2: Point): number {

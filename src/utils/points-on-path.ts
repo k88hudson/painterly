@@ -35,22 +35,23 @@ export function pointsOnPath(path: string, tolerance?: number, distance?: number
     switch (key) {
       case 'M':
         appendPendingPoints();
-        start = [data[0], data[1]];
+        start = [data[0]!, data[1]!];
         currentPoints.push(start);
         break;
       case 'L':
         appendPendingCurve();
-        currentPoints.push([data[0], data[1]]);
+        currentPoints.push([data[0]!, data[1]!]);
         break;
-      case 'C':
+      case 'C': {
         if (!pendingCurve.length) {
-          const lastPoint = currentPoints.length ? currentPoints[currentPoints.length - 1] : start;
+          const lastPoint = currentPoints.length ? currentPoints[currentPoints.length - 1]! : start;
           pendingCurve.push([lastPoint[0], lastPoint[1]]);
         }
-        pendingCurve.push([data[0], data[1]]);
-        pendingCurve.push([data[2], data[3]]);
-        pendingCurve.push([data[4], data[5]]);
+        pendingCurve.push([data[0]!, data[1]!]);
+        pendingCurve.push([data[2]!, data[3]!]);
+        pendingCurve.push([data[4]!, data[5]!]);
         break;
+      }
       case 'Z':
         appendPendingCurve();
         currentPoints.push([start[0], start[1]]);

@@ -58,8 +58,8 @@ function straightHachureLines(polygons: Polygon[], gap: number, hachureStepOffse
   const vertexArray: Point[][] = [];
   for (const polygon of polygons) {
     const vertices = [...polygon];
-    if (!areSamePoints(vertices[0], vertices[vertices.length - 1])) {
-      vertices.push([vertices[0][0], vertices[0][1]]);
+    if (!areSamePoints(vertices[0]!, vertices[vertices.length - 1]!)) {
+      vertices.push([vertices[0]![0], vertices[0]![1]]);
     }
     if (vertices.length > 2) {
       vertexArray.push(vertices);
@@ -71,8 +71,8 @@ function straightHachureLines(polygons: Polygon[], gap: number, hachureStepOffse
   const edges: ActiveEdge['edge'][] = [];
   for (const vertices of vertexArray) {
     for (let i = 0; i < vertices.length - 1; i++) {
-      const p1 = vertices[i];
-      const p2 = vertices[i + 1];
+      const p1 = vertices[i]!;
+      const p2 = vertices[i + 1]!;
       if (p1[1] !== p2[1]) {
         const ymin = Math.min(p1[1], p2[1]);
         edges.push({
@@ -95,13 +95,13 @@ function straightHachureLines(polygons: Polygon[], gap: number, hachureStepOffse
   if (!edges.length) return lines;
 
   let activeEdges: ActiveEdge[] = [];
-  let y = edges[0].ymin;
+  let y = edges[0]!.ymin;
   let iteration = 0;
   while (activeEdges.length || edges.length) {
     if (edges.length) {
       let ix = -1;
       for (let i = 0; i < edges.length; i++) {
-        if (edges[i].ymin > y) break;
+        if (edges[i]!.ymin > y) break;
         ix = i;
       }
       const removed = edges.splice(0, ix + 1);
@@ -120,8 +120,8 @@ function straightHachureLines(polygons: Polygon[], gap: number, hachureStepOffse
         for (let i = 0; i < activeEdges.length; i = i + 2) {
           const nexti = i + 1;
           if (nexti >= activeEdges.length) break;
-          const ce = activeEdges[i].edge;
-          const ne = activeEdges[nexti].edge;
+          const ce = activeEdges[i]!.edge;
+          const ne = activeEdges[nexti]!.edge;
           lines.push([
             [Math.round(ce.x), y],
             [Math.round(ne.x), y],

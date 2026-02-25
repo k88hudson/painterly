@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type {
   Config,
   Options,
@@ -212,7 +211,7 @@ export class RoughGenerator {
         const polyPoints: Point[] = [];
         const inputPoints = points;
         if (inputPoints.length) {
-          const p1 = inputPoints[0];
+          const p1 = inputPoints[0]!;
           const pointsList =
             typeof p1[0] === "number"
               ? [inputPoints as Point[]]
@@ -223,7 +222,7 @@ export class RoughGenerator {
             } else if (points.length === 3) {
               polyPoints.push(
                 ...pointsOnBezierCurves(
-                  curveToBezier([points[0], points[0], points[1], points[2]]),
+                  curveToBezier([points[0]!, points[0]!, points[1]!, points[2]!]),
                   10,
                   (1 + o.roughness) / 2,
                 ),
@@ -328,13 +327,13 @@ export class RoughGenerator {
           : item.data;
       switch (item.op) {
         case "move":
-          path += `M${data[0]} ${data[1]} `;
+          path += `M${data[0]!} ${data[1]!} `;
           break;
         case "bcurveTo":
-          path += `C${data[0]} ${data[1]}, ${data[2]} ${data[3]}, ${data[4]} ${data[5]} `;
+          path += `C${data[0]!} ${data[1]!}, ${data[2]!} ${data[3]!}, ${data[4]!} ${data[5]!} `;
           break;
         case "lineTo":
-          path += `L${data[0]} ${data[1]} `;
+          path += `L${data[0]!} ${data[1]!} `;
           break;
       }
     }

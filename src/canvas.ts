@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Config, Options, ResolvedOptions, Drawable, OpSet } from "./core";
 import { RoughGenerator } from "./generator";
 import type { Point } from "./geometry";
@@ -90,20 +89,20 @@ export class RoughCanvas {
           : item.data;
       switch (item.op) {
         case "move":
-          ctx.moveTo(data[0], data[1]);
+          ctx.moveTo(data[0]!, data[1]!);
           break;
         case "bcurveTo":
           ctx.bezierCurveTo(
-            data[0],
-            data[1],
-            data[2],
-            data[3],
-            data[4],
-            data[5],
+            data[0]!,
+            data[1]!,
+            data[2]!,
+            data[3]!,
+            data[4]!,
+            data[5]!,
           );
           break;
         case "lineTo":
-          ctx.lineTo(data[0], data[1]);
+          ctx.lineTo(data[0]!, data[1]!);
           break;
       }
     }

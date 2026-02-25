@@ -1,5 +1,4 @@
-// @ts-nocheck
-import { Rng } from "./rng";
+import type { Rng } from "./rng";
 
 export type Point = [number, number];
 
@@ -68,8 +67,8 @@ export interface ResolvedOptions extends Options {
   fillShapeRoughnessGain: number;
 }
 
-export declare type OpType = "move" | "bcurveTo" | "lineTo";
-export declare type OpSetType = "path" | "fillPath" | "fillSketch";
+export type OpType = "move" | "bcurveTo" | "lineTo";
+export type OpSetType = "path" | "fillPath" | "fillSketch";
 
 export interface Op {
   op: OpType;

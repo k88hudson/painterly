@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { HachureFiller } from "./hachure-filler";
 import { polygonHachureLines } from "./scan-line-hachure";
 import type { ResolvedOptions, OpSet } from "../core";

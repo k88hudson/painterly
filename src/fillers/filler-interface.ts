@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ResolvedOptions, OpSet, Op } from "../core";
 import type { Point } from "../geometry";
 

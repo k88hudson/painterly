@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ResolvedOptions, Op, OpSet } from "./core";
 import type { Point } from "./geometry";
 import { getFiller } from "./fillers/filler";
@@ -38,30 +37,20 @@ export function linearPath(
   if (len > 2) {
     const ops: Op[] = [];
     for (let i = 0; i < len - 1; i++) {
-      ops.push(
-        ..._doubleLine(
-          points[i][0],
-          points[i][1],
-          points[i + 1][0],
-          points[i + 1][1],
-          o,
-        ),
-      );
+      const p = points[i]!;
+      const pNext = points[i + 1]!;
+      ops.push(..._doubleLine(p[0], p[1], pNext[0], pNext[1], o));
     }
     if (close) {
-      ops.push(
-        ..._doubleLine(
-          points[len - 1][0],
-          points[len - 1][1],
-          points[0][0],
-          points[0][1],
-          o,
-        ),
-      );
+      const last = points[len - 1]!;
+      const first = points[0]!;
+      ops.push(..._doubleLine(last[0], last[1], first[0], first[1], o));
     }
     return { type: "path", ops };
   } else if (len === 2) {
-    return line(points[0][0], points[0][1], points[1][0], points[1][1], o);
+    const p0 = points[0]!;
+    const p1 = points[1]!;
+    return line(p0[0], p0[1], p1[0], p1[1], o);
   }
   return { type: "path", ops: [] };
 }
@@ -91,23 +80,27 @@ export function curve(
   o: ResolvedOptions,
 ): OpSet {
   if (inputPoints.length) {
-    const p1 = inputPoints[0];
+    const p1 = inputPoints[0]!;
     const pointsList =
       typeof p1[0] === "number"
         ? [inputPoints as Point[]]
         : (inputPoints as Point[][]);
 
-    const o1 = _curveWithOffset(pointsList[0], 1 * (1 + o.roughness * 0.2), o);
+    const o1 = _curveWithOffset(
+      pointsList[0]!,
+      1 * (1 + o.roughness * 0.2),
+      o,
+    );
     const o2 = o.disableMultiStroke
       ? []
       : _curveWithOffset(
-          pointsList[0],
+          pointsList[0]!,
           1.5 * (1 + o.roughness * 0.22),
           cloneOptionsAlterSeed(o),
         );
 
     for (let i = 1; i < pointsList.length; i++) {
-      const points = pointsList[i];
+      const points = pointsList[i]!;
       if (points.length) {
         const underlay = _curveWithOffset(
           points,
@@ -287,18 +280,28 @@ export function svgPath(path: string, o: ResolvedOptions): OpSet {
   for (const { key, data } of segments) {
     switch (key) {
       case "M": {
-        current = [data[0], data[1]];
-        first = [data[0], data[1]];
+        const mx = data[0] ?? 0;
+        const my = data[1] ?? 0;
+        current = [mx, my];
+        first = [mx, my];
         break;
       }
-      case "L":
-        ops.push(..._doubleLine(current[0], current[1], data[0], data[1], o));
-        current = [data[0], data[1]];
+      case "L": {
+        const lx = data[0] ?? 0;
+        const ly = data[1] ?? 0;
+        ops.push(..._doubleLine(current[0], current[1], lx, ly, o));
+        current = [lx, ly];
         break;
+      }
       case "C": {
-        const [x1, y1, x2, y2, x, y] = data;
-        ops.push(..._bezierTo(x1, y1, x2, y2, x, y, current, o));
-        current = [x, y];
+        const cx1 = data[0] ?? 0;
+        const cy1 = data[1] ?? 0;
+        const cx2 = data[2] ?? 0;
+        const cy2 = data[3] ?? 0;
+        const cx = data[4] ?? 0;
+        const cy = data[5] ?? 0;
+        ops.push(..._bezierTo(cx1, cy1, cx2, cy2, cx, cy, current, o));
+        current = [cx, cy];
         break;
       }
       case "Z":
@@ -322,19 +325,21 @@ export function solidFillPolygon(
       const offset = o.maxRandomnessOffset || 0;
       const len = points.length;
       if (len > 2) {
+        const first = points[0]!;
         ops.push({
           op: "move",
           data: [
-            points[0][0] + _offsetOpt(offset, o),
-            points[0][1] + _offsetOpt(offset, o),
+            first[0] + _offsetOpt(offset, o),
+            first[1] + _offsetOpt(offset, o),
           ],
         });
         for (let i = 1; i < len; i++) {
+          const p = points[i]!;
           ops.push({
             op: "lineTo",
             data: [
-              points[i][0] + _offsetOpt(offset, o),
-              points[i][1] + _offsetOpt(offset, o),
+              p[0] + _offsetOpt(offset, o),
+              p[1] + _offsetOpt(offset, o),
             ],
           });
         }
@@ -551,25 +556,21 @@ function _curveWithOffset(
   if (!points.length) {
     return [];
   }
+  const first = points[0]!;
   const ps: Point[] = [];
   ps.push([
-    points[0][0] + _offsetOpt(offset, o),
-    points[0][1] + _offsetOpt(offset, o),
+    first[0] + _offsetOpt(offset, o),
+    first[1] + _offsetOpt(offset, o),
   ]);
   ps.push([
-    points[0][0] + _offsetOpt(offset, o),
-    points[0][1] + _offsetOpt(offset, o),
+    first[0] + _offsetOpt(offset, o),
+    first[1] + _offsetOpt(offset, o),
   ]);
   for (let i = 1; i < points.length; i++) {
-    ps.push([
-      points[i][0] + _offsetOpt(offset, o),
-      points[i][1] + _offsetOpt(offset, o),
-    ]);
+    const p = points[i]!;
+    ps.push([p[0] + _offsetOpt(offset, o), p[1] + _offsetOpt(offset, o)]);
     if (i === points.length - 1) {
-      ps.push([
-        points[i][0] + _offsetOpt(offset, o),
-        points[i][1] + _offsetOpt(offset, o),
-      ]);
+      ps.push([p[0] + _offsetOpt(offset, o), p[1] + _offsetOpt(offset, o)]);
     }
   }
   return _curve(ps, null, o);
@@ -583,24 +584,26 @@ function _curve(
   const len = points.length;
   const ops: Op[] = [];
   if (len > 3) {
-    const b = [];
     const s = 1 - o.curveTightness;
-    ops.push({ op: "move", data: [points[1][0], points[1][1]] });
+    const p1 = points[1]!;
+    ops.push({ op: "move", data: [p1[0], p1[1]] });
     for (let i = 1; i + 2 < len; i++) {
-      const cachedVertArray = points[i];
-      b[0] = [cachedVertArray[0], cachedVertArray[1]];
-      b[1] = [
-        cachedVertArray[0] + (s * points[i + 1][0] - s * points[i - 1][0]) / 6,
-        cachedVertArray[1] + (s * points[i + 1][1] - s * points[i - 1][1]) / 6,
+      const curr = points[i]!;
+      const next = points[i + 1]!;
+      const prev = points[i - 1]!;
+      const next2 = points[i + 2]!;
+      const b1: Point = [
+        curr[0] + (s * next[0] - s * prev[0]) / 6,
+        curr[1] + (s * next[1] - s * prev[1]) / 6,
       ];
-      b[2] = [
-        points[i + 1][0] + (s * points[i][0] - s * points[i + 2][0]) / 6,
-        points[i + 1][1] + (s * points[i][1] - s * points[i + 2][1]) / 6,
+      const b2: Point = [
+        next[0] + (s * curr[0] - s * next2[0]) / 6,
+        next[1] + (s * curr[1] - s * next2[1]) / 6,
       ];
-      b[3] = [points[i + 1][0], points[i + 1][1]];
+      const b3: Point = [next[0], next[1]];
       ops.push({
         op: "bcurveTo",
-        data: [b[1][0], b[1][1], b[2][0], b[2][1], b[3][0], b[3][1]],
+        data: [b1[0], b1[1], b2[0], b2[1], b3[0], b3[1]],
       });
     }
     if (closePoint && closePoint.length === 2) {
@@ -614,30 +617,17 @@ function _curve(
       });
     }
   } else if (len === 3) {
-    ops.push({ op: "move", data: [points[1][0], points[1][1]] });
+    const p1 = points[1]!;
+    const p2 = points[2]!;
+    ops.push({ op: "move", data: [p1[0], p1[1]] });
     ops.push({
       op: "bcurveTo",
-      data: [
-        points[1][0],
-        points[1][1],
-        points[2]![0],
-        points[2]![1],
-        points[2]![0],
-        points[2]![1],
-      ],
+      data: [p1[0], p1[1], p2[0], p2[1], p2[0], p2[1]],
     });
   } else if (len === 2) {
-    ops.push(
-      ..._line(
-        points[0]![0],
-        points[0]![1],
-        points[1]![0],
-        points[1]![1],
-        o,
-        true,
-        true,
-      ),
-    );
+    const p0 = points[0]!;
+    const p1 = points[1]!;
+    ops.push(..._line(p0[0], p0[1], p1[0], p1[1], o, true, true));
   }
   return ops;
 }
@@ -651,7 +641,7 @@ function _computeEllipsePoints(
   offset: number,
   overlap: number,
   o: ResolvedOptions,
-): Point[][] {
+): [Point[], Point[]] {
   const coreOnly = o.roughness === 0;
   const corePoints: Point[] = [];
   const allPoints: Point[] = [];
@@ -722,7 +712,7 @@ function _arc(
   stp: number,
   offset: number,
   o: ResolvedOptions,
-) {
+): Op[] {
   const radOffset = strt + _offsetOpt(0.1, o);
   const points: Point[] = [];
   points.push([
@@ -751,32 +741,36 @@ function _bezierTo(
   o: ResolvedOptions,
 ): Op[] {
   const ops: Op[] = [];
-  const ros = [o.maxRandomnessOffset || 1, (o.maxRandomnessOffset || 1) + 0.3];
+  const ros: [number, number] = [
+    o.maxRandomnessOffset || 1,
+    (o.maxRandomnessOffset || 1) + 0.3,
+  ];
   let f: Point = [0, 0];
   const iterations = o.disableMultiStroke ? 1 : 2;
   const preserveVertices = o.preserveVertices;
   for (let i = 0; i < iterations; i++) {
+    const ro = ros[i as 0 | 1];
     if (i === 0) {
       ops.push({ op: "move", data: [current[0], current[1]] });
     } else {
       ops.push({
         op: "move",
         data: [
-          current[0] + (preserveVertices ? 0 : _offsetOpt(ros[0]!, o)),
-          current[1] + (preserveVertices ? 0 : _offsetOpt(ros[0]!, o)),
+          current[0] + (preserveVertices ? 0 : _offsetOpt(ros[0], o)),
+          current[1] + (preserveVertices ? 0 : _offsetOpt(ros[0], o)),
         ],
       });
     }
     f = preserveVertices
       ? [x, y]
-      : [x + _offsetOpt(ros[i]!, o), y + _offsetOpt(ros[i]!, o)];
+      : [x + _offsetOpt(ro, o), y + _offsetOpt(ro, o)];
     ops.push({
       op: "bcurveTo",
       data: [
-        x1 + _offsetOpt(ros[i]!, o),
-        y1 + _offsetOpt(ros[i]!, o),
-        x2 + _offsetOpt(ros[i]!, o),
-        y2 + _offsetOpt(ros[i]!, o),
+        x1 + _offsetOpt(ro, o),
+        y1 + _offsetOpt(ro, o),
+        x2 + _offsetOpt(ro, o),
+        y2 + _offsetOpt(ro, o),
         f[0],
         f[1],
       ],

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { PatternFiller, RenderHelper } from "./filler-interface";
 import type { ResolvedOptions, OpSet, Op } from "../core";
 import type { Point, Line } from "../geometry";

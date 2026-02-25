@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { hachureLines } from "../utils/hachure-fill";
 import type { Point, Line } from "../geometry";
 import type { ResolvedOptions } from "../core";
