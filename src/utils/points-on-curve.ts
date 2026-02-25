@@ -2,6 +2,7 @@
 // Copyright (c) 2020 Preet Shihn - MIT License
 
 export type Point = readonly [number, number];
+type BezierSegment = [Point, Point, Point, Point];
 
 function distance(p1: Point, p2: Point): number {
   return Math.sqrt(distanceSq(p1, p2));
@@ -28,12 +29,7 @@ function lerp(a: Point, b: Point, t: number): Point {
   ];
 }
 
-function flatness(points: readonly Point[], offset: number): number {
-  const p1 = points[offset + 0];
-  const p2 = points[offset + 1];
-  const p3 = points[offset + 2];
-  const p4 = points[offset + 3];
-
+function flatness([p1, p2, p3, p4]: BezierSegment): number {
   let ux = 3 * p2[0] - 2 * p1[0] - p4[0]; ux *= ux;
   let uy = 3 * p2[1] - 2 * p1[1] - p4[1]; uy *= uy;
   let vx = 3 * p3[0] - 2 * p4[0] - p1[0]; vx *= vx;
@@ -45,25 +41,20 @@ function flatness(points: readonly Point[], offset: number): number {
   return ux + uy;
 }
 
-function getPointsOnBezierCurveWithSplitting(points: readonly Point[], offset: number, tolerance: number, newPoints?: Point[]): Point[] {
-  const outPoints = newPoints || [];
-  if (flatness(points, offset) < tolerance) {
-    const p0 = points[offset + 0];
+function getPointsOnBezierCurveWithSplitting(seg: BezierSegment, tolerance: number, outPoints: Point[] = []): Point[] {
+  if (flatness(seg) < tolerance) {
+    const [p0, , , p3] = seg;
     if (outPoints.length) {
-      const d = distance(outPoints[outPoints.length - 1], p0);
-      if (d > 1) {
+      if (distance(outPoints[outPoints.length - 1]!, p0) > 1) {
         outPoints.push(p0);
       }
     } else {
       outPoints.push(p0);
     }
-    outPoints.push(points[offset + 3]);
+    outPoints.push(p3);
   } else {
+    const [p1, p2, p3, p4] = seg;
     const t = .5;
-    const p1 = points[offset + 0];
-    const p2 = points[offset + 1];
-    const p3 = points[offset + 2];
-    const p4 = points[offset + 3];
 
     const q1 = lerp(p1, p2, t);
     const q2 = lerp(p2, p3, t);
@@ -74,25 +65,23 @@ function getPointsOnBezierCurveWithSplitting(points: readonly Point[], offset: n
 
     const red = lerp(r1, r2, t);
 
-    getPointsOnBezierCurveWithSplitting([p1, q1, r1, red], 0, tolerance, outPoints);
-    getPointsOnBezierCurveWithSplitting([red, r2, q3, p4], 0, tolerance, outPoints);
+    getPointsOnBezierCurveWithSplitting([p1, q1, r1, red], tolerance, outPoints);
+    getPointsOnBezierCurveWithSplitting([red, r2, q3, p4], tolerance, outPoints);
   }
   return outPoints;
 }
 
 export function simplify(points: readonly Point[], distance: number): Point[] {
-  return simplifyPoints(points, 0, points.length, distance);
+  return simplifyPoints(points, distance);
 }
 
-export function simplifyPoints(points: readonly Point[], start: number, end: number, epsilon: number, newPoints?: Point[]): Point[] {
-  const outPoints = newPoints || [];
-
-  const s = points[start];
-  const e = points[end - 1];
+export function simplifyPoints(points: readonly Point[], epsilon: number, outPoints: Point[] = []): Point[] {
+  const s = points[0]!;
+  const e = points[points.length - 1]!;
   let maxDistSq = 0;
   let maxNdx = 1;
-  for (let i = start + 1; i < end - 1; ++i) {
-    const distSq = distanceToSegmentSq(points[i], s, e);
+  for (let i = 1; i < points.length - 1; ++i) {
+    const distSq = distanceToSegmentSq(points[i]!, s, e);
     if (distSq > maxDistSq) {
       maxDistSq = distSq;
       maxNdx = i;
@@ -100,8 +89,8 @@ export function simplifyPoints(points: readonly Point[], start: number, end: num
   }
 
   if (Math.sqrt(maxDistSq) > epsilon) {
-    simplifyPoints(points, start, maxNdx + 1, epsilon, outPoints);
-    simplifyPoints(points, maxNdx, end, epsilon, outPoints);
+    simplifyPoints(points.slice(0, maxNdx + 1), epsilon, outPoints);
+    simplifyPoints(points.slice(maxNdx), epsilon, outPoints);
   } else {
     if (!outPoints.length) {
       outPoints.push(s);
@@ -116,11 +105,12 @@ export function pointsOnBezierCurves(points: readonly Point[], tolerance: number
   const newPoints: Point[] = [];
   const numSegments = (points.length - 1) / 3;
   for (let i = 0; i < numSegments; i++) {
-    const offset = i * 3;
-    getPointsOnBezierCurveWithSplitting(points, offset, tolerance, newPoints);
+    const o = i * 3;
+    const seg: BezierSegment = [points[o]!, points[o + 1]!, points[o + 2]!, points[o + 3]!];
+    getPointsOnBezierCurveWithSplitting(seg, tolerance, newPoints);
   }
   if (distance && distance > 0) {
-    return simplifyPoints(newPoints, 0, newPoints.length, distance);
+    return simplifyPoints(newPoints, distance);
   }
   return newPoints;
 }

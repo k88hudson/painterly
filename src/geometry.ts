@@ -1,4 +1,5 @@
-export type Point = [number, number];
+import type { Point } from "./core";
+export type { Point };
 export type Line = [Point, Point];
 
 export interface Rectangle {

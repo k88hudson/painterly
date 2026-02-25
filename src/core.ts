@@ -1,6 +1,7 @@
 // @ts-nocheck
-import type { Point } from "./geometry";
 import { Rng } from "./rng";
+
+export type Point = [number, number];
 
 export const SVGNS = "http://www.w3.org/2000/svg";
 
