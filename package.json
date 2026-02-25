@@ -24,7 +24,9 @@
   "scripts": {
     "build": "rolldown -c",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots"
   },
   "keywords": [
     "sketch",
@@ -35,8 +37,10 @@
   "license": "MIT",
   "packageManager": "pnpm@10.28.1",
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "rolldown": "1.0.0-rc.5",
     "typescript": "^5.9.3",
+    "vite": "^7.3.1",
     "vitest": "^4.0.18"
   }
 }

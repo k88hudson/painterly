@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Painterly Visual Test</title>
+  <style>
+    body { margin: 0; padding: 16px; background: white; font-family: sans-serif; }
+    .row { display: flex; gap: 16px; margin-bottom: 16px; }
+    .cell { text-align: center; }
+    .cell label { display: block; font-size: 12px; margin-bottom: 4px; color: #666; }
+    canvas, svg { border: 1px solid #eee; display: block; }
+    h2 { margin: 8px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="gallery"></div>
+  <script type="module">
+    import { canvas as createCanvas, svg as createSvg } from "../../src/index";
+
+    const SEED = 42;
+    const W = 160;
+    const H = 120;
+    const gallery = document.getElementById("gallery");
+
+    function makeCanvas() {
+      const el = document.createElement("canvas");
+      el.width = W;
+      el.height = H;
+      return el;
+    }
+
+    function makeSvg() {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      el.setAttribute("width", W);
+      el.setAttribute("height", H);
+      return el;
+    }
+
+    function cell(label, el) {
+      const div = document.createElement("div");
+      div.className = "cell";
+      const lbl = document.createElement("label");
+      lbl.textContent = label;
+      div.appendChild(lbl);
+      div.appendChild(el);
+      return div;
+    }
+
+    function addSection(title, shapes) {
+      const h = document.createElement("h2");
+      h.textContent = title;
+      gallery.appendChild(h);
+      const row = document.createElement("div");
+      row.className = "row";
+      for (const { label, draw } of shapes) {
+        // Canvas — draws directly onto the context
+        const canvasEl = makeCanvas();
+        const rc = createCanvas(canvasEl);
+        draw(rc);
+        row.appendChild(cell(`${label} (canvas)`, canvasEl));
+
+        // SVG — methods return a <g> element that must be appended
+        const svgEl = makeSvg();
+        const rs = createSvg(svgEl);
+        const g = draw(rs);
+        if (g) svgEl.appendChild(g);
+        row.appendChild(cell(`${label} (svg)`, svgEl));
+      }
+      gallery.appendChild(row);
+    }
+
+    const opts = { seed: SEED };
+
+    // Basic shapes
+    addSection("Basic Shapes", [
+      { label: "line", draw: (r) => r.line(10, 10, 150, 110, opts) },
+      { label: "rectangle", draw: (r) => r.rectangle(10, 10, 140, 100, opts) },
+      { label: "ellipse", draw: (r) => r.ellipse(80, 60, 140, 90, opts) },
+      { label: "circle", draw: (r) => r.circle(80, 60, 100, opts) },
+    ]);
+
+    addSection("More Shapes", [
+      { label: "arc", draw: (r) => r.arc(80, 60, 140, 90, 0, Math.PI * 1.5, false, opts) },
+      { label: "polygon", draw: (r) => r.polygon([[80, 10], [150, 50], [130, 110], [30, 110], [10, 50]], opts) },
+      { label: "curve", draw: (r) => r.curve([[15, 95], [50, 20], [110, 20], [145, 95]], opts) },
+      { label: "path", draw: (r) => r.path("M10 60 C 40 10, 65 10, 95 60 S 150 110, 150 60", opts) },
+    ]);
+
+    // Fill styles
+    const fillStyles = ["hachure", "cross-hatch", "zigzag", "dots", "dashed", "solid"];
+    addSection("Fill Styles", fillStyles.map((style) => ({
+      label: style,
+      draw: (r) => r.rectangle(10, 10, 140, 100, { ...opts, fill: "#7cb3e0", fillStyle: style }),
+    })));
+
+    // Styled shapes
+    addSection("Styled", [
+      { label: "thick stroke", draw: (r) => r.rectangle(10, 10, 140, 100, { ...opts, strokeWidth: 4, roughness: 2 }) },
+      { label: "colored fill", draw: (r) => r.circle(80, 60, 100, { ...opts, fill: "#e07c7c", stroke: "#333", fillStyle: "hachure" }) },
+      { label: "low roughness", draw: (r) => r.ellipse(80, 60, 140, 90, { ...opts, roughness: 0.3, fill: "#7ce0a0" }) },
+      { label: "high roughness", draw: (r) => r.ellipse(80, 60, 140, 90, { ...opts, roughness: 3, fill: "#e0c87c", fillStyle: "cross-hatch" }) },
+    ]);
+
+    document.body.setAttribute("data-ready", "true");
+  </script>
+</body>
+</html>
